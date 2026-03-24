@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assignment Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #c7d2fe, #fbcfe8);
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+        }
+
+        .assignment {
+            background: #f1f5f9;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 10px;
+        }
+
+        .high { background: #fecaca; }   /* red */
+        .medium { background: #fde68a; } /* yellow */
+        .low { background: #bbf7d0; }    /* green */
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>📘 Assignment Tracker</h2>
+
+    <input type="text" id="assignName" placeholder="Assignment name">
+    <input type="date" id="dueDate">
+
+    <button onclick="addAssignment()">➕ Add Assignment</button>
+    <button onclick="goBack()">⬅ Back to Planner</button>
+
+    <div id="assignList"></div>
+</div>
+
+<script>
+let assignments = [];
+
+function addAssignment() {
+    let name = document.getElementById("assignName").value;
+    let due = document.getElementById("dueDate").value;
+
+    if (name === "" || due === "") {
+        alert("Fill all fields!");
+        return;
+    }
+
+    let assignment = {
+        name: name,
+        due: due
+    };
+
+    assignments.push(assignment);
+    displayAssignments();
+}
+
+function displayAssignments() {
+    let list = document.getElementById("assignList");
+    list.innerHTML = "";
+
+    assignments.forEach(a => {
+        let today = new Date();
+        let dueDate = new Date(a.due);
+
+        let diff = (dueDate - today) / (1000 * 60 * 60 * 24);
+
+        let priority = "low";
+
+        if (diff <= 1) priority = "high";
+        else if (diff <= 3) priority = "medium";
+
+        let div = document.createElement("div");
+        div.className = "assignment " + priority;
+
+        div.innerHTML = `
+            <b>${a.name}</b><br>
+            Due: ${a.due}<br>
+            Priority: ${priority.toUpperCase()}
+            <button onclick="sendToTasks('${a.name}')">Add to Tasks</button>
+        `;
+
+        list.appendChild(div);
+
+        // AUTO ALERT
+        if (diff <= 1) {
+            alert("⚠️ Urgent: " + a.name + " is due soon!");
+        }
+    });
+}
+
+function sendToTasks(name) {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    tasks.push(name);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    alert("Added to Task Planner!");
+}
+
+function goBack() {
+    window.location.href = "index2.html";
+}
+</script>
+
+</body>
+</html>

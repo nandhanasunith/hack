@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Study Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+	#focusScreen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: white;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+#focusContent {
+    text-align: center;
+}
+
+#focusTimer {
+    font-size: 40px;
+    margin: 20px 0;
+}
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #c7d2fe, #fbcfe8);
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: auto;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+        }
+
+        .task {
+            background: #f1f5f9;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 10px;
+        }
+
+        .timer {
+            font-size: 20px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .mode {
+            text-align: center;
+            font-size: 12px;
+            color: gray;
+        }
+    </style>
+</head>
+<div id="focusScreen" style="display:none;">
+    <div id="focusContent">
+        <h1>📚 Focus Mode</h1>
+        <p>Stay focused. No distractions 🚫</p>
+        <div id="focusTimer">00:00</div>
+        <button onclick="exitFocus()">Exit</button>
+    </div>
+</div>
+<body>
+
+<div class="container">
+    <h2>📚 Smart Study Planner</h2>
+    <button onclick="goToTracker()">📘 Assignment Tracker</button>
+    
+
+    <!-- Task Inputs -->
+    <input type="text" id="taskName" placeholder="Task name">
+    <input type="time" id="startTime">
+    <input type="number" id="hours" placeholder="Hours">
+    <input type="number" id="minutes" placeholder="Minutes">
+    <input type="number" id="breakTime" placeholder="Break (minutes)">
+
+    <button onclick="addTask()">➕ Add Task</button>
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+function goToTracker() {
+    window.location.href = "tracker.html";
+}
+function addTask() {
+    let name = document.getElementById("taskName").value;
+    let start = document.getElementById("startTime").value;
+    let hrs = document.getElementById("hours").value || 0;
+    let mins = document.getElementById("minutes").value || 0;
+    let brk = document.getElementById("breakTime").value || 0;
+
+    if (name === "" || (hrs == 0 && mins == 0)) {
+        alert("Fill all required fields!");
+        return;
+    }
+
+    let taskDiv = document.createElement("div");
+    taskDiv.className = "task";
+
+    taskDiv.innerHTML = `
+        <b>${name}</b><br>
+        ⏰ Start: ${start || "Now"}<br>
+        ⌛ Duration: ${hrs}h ${mins}m<br>
+        ☕ Break: ${brk}m
+
+        <div class="timer">00:00</div>
+        <div class="mode">Ready</div>
+
+        <button onclick="startTask(this, ${hrs}, ${mins}, ${brk}, '${start}')">Start</button>
+    `;
+
+    document.getElementById("taskList").appendChild(taskDiv);
+}
+
+function startTask(btn, hrs, mins, brk, start) {
+    let taskDiv = btn.parentElement;
+    let timerDisplay = taskDiv.querySelector(".timer");
+    let modeDisplay = taskDiv.querySelector(".mode");
+
+    let time = (hrs * 3600) + (mins * 60);
+    let breakTime = brk * 60;
+    let isBreak = false;
+
+    function runTimer() {
+        let interval = setInterval(() => {
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+
+            timerDisplay.innerText =
+                (m < 10 ? "0" : "") + m + ":" +
+                (s < 10 ? "0" : "") + s;
+	    
+	    document.getElementById("focusTimer").innerText =
+    (m < 10 ? "0" : "") + m + ":" +
+    (s < 10 ? "0" : "") + s;
+
+            time--;
+
+            if (time < 0) {
+                clearInterval(interval);
+
+                if (!isBreak && breakTime > 0) {
+                    alert("Break time ☕");
+                    modeDisplay.innerText = "Break";
+                    isBreak = true;
+                    time = breakTime;
+                    runTimer();
+                } else {
+                    alert("Task done 🎉");
+                    modeDisplay.innerText = "Completed";
+                }
+            }
+        }, 1000);
+    }
+
+    if (start) {
+        let wait = setInterval(() => {
+            let now = new Date();
+            let [h, m] = start.split(":");
+
+            if (now.getHours() == h && now.getMinutes() == m) {
+                clearInterval(wait);
+                alert("Start task: " + taskDiv.querySelector("b").innerText);
+		startFocusMode();
+                modeDisplay.innerText = "Studying";
+                runTimer();
+            }
+        }, 1000);
+    } else {
+        modeDisplay.innerText = "Studying";
+        runTimer();
+    }
+}
+	function startFocusMode() {
+    document.getElementById("focusScreen").style.display = "flex";
+
+    // try fullscreen (works in some browsers)
+    if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+    }
+}
+
+function exitFocus() {
+    document.getElementById("focusScreen").style.display = "none";
+
+    if (document.exitFullscreen) {
+        document.exitFullscreen();
+    }
+}
+</script>
+
+</body>
+</html>
